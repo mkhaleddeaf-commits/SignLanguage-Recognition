@@ -1,0 +1,25 @@
+From e36f31b0d03261ce3170af6ffb6445cafecde095 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 04:55:05 +0000
+Subject: [PATCH] Pin keras 3.14.1 to load the Kaggle-saved model
+ (quantization_config)
+
+---
+ requirements.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/requirements.txt b/requirements.txt
+index c4b4134..5ef7683 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -1,6 +1,6 @@
+ streamlit==1.41.1
+ tensorflow-cpu==2.19.1
+-keras==3.12.0
++keras==3.14.1
+ mediapipe==0.10.21
+ opencv-contrib-python==4.10.0.84
+ numpy==1.26.4
+-- 
+2.43.0
+
