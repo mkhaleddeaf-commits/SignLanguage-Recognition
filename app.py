@@ -3,6 +3,10 @@ Sign Language Recognition - Streamlit app
 Tab 1: upload a video  -> landmarks are drawn frame by frame while it is processed, then the prediction is shown.
 Tab 2: live webcam     -> landmarks are drawn on the live stream and the prediction updates continuously.
 """
+# IMPORTANT: keep this import FIRST. If TensorFlow is imported before streamlit_webrtc (pylibsrtp),
+# the process crashes with a segmentation fault (native library conflict).
+from streamlit_webrtc import VideoProcessorBase, WebRtcMode, webrtc_streamer
+
 import collections
 import json
 import os
@@ -19,7 +23,6 @@ import tensorflow as tf  # noqa: F401  (Keras 3 uses the TensorFlow backend)
 import numpy as np
 import pandas as pd
 import streamlit as st
-from streamlit_webrtc import VideoProcessorBase, WebRtcMode, webrtc_streamer
 
 from landmarks import draw_landmarks, draw_text, extract_landmarks, make_holistic
 from pipeline import N_FEATURES, SEQ_LEN, predict_probs, trim_to_hand_span
