@@ -106,7 +106,7 @@ def run_upload(file_bytes, suffix):
     progress = st.progress(0.0, text="Extracting landmarks...")
 
     def on_frame(rgb, pts, frac):                      # live preview WITH landmarks while processing
-        live_frame.image(rgb, channels="RGB", use_column_width=True)
+        live_frame.image(rgb, channels="RGB", use_container_width=True)
         l, r = not np.isnan(pts[0, 0]), not np.isnan(pts[21, 0])
         live_status.caption(f"Left hand: {'detected' if l else 'missing'} | Right hand: {'detected' if r else 'missing'}")
         progress.progress(frac, text="Extracting landmarks...")
