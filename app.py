@@ -26,40 +26,74 @@ def get_secret(name, default=""):
 
 @st.cache_resource(show_spinner="Loading the trained Bi-GRU model...")
 def load_model():
+    """Load a local model first, otherwise download the pinned Kaggle Model artifact."""
     model_path = MODEL_PATH
     if not model_path.exists():
-        # Download the pinned Kaggle Model by default; override via Streamlit Secrets if needed.
-        handle = get_secret("KAGGLE_MODEL_HANDLE", "mkhaleddeaf/sign-language-bigru/Keras/default/1")
-        if not handle:
-            raise FileNotFoundError(
-                "Model file not found. Put final_bi_gru.keras in models/, "
-                "or configure KAGGLE_MODEL_HANDLE in Streamlit secrets."
-            )
+        handle = get_secret(
+            "KAGGLE_MODEL_HANDLE",
+            "mkhaleddeaf/sign-language-bigru/Keras/default/1",
+        )
         try:
-            # kagglehub reads these environment variables for authenticated downloads.
             for key_name in ("KAGGLE_USERNAME", "KAGGLE_KEY"):
                 secret_value = get_secret(key_name)
                 if secret_value:
                     os.environ[key_name] = str(secret_value)
             import kagglehub
-            download_dir = Path(kagglehub.model_download(handle))
-            candidates = list(download_dir.rglob("final_bi_gru.keras"))
+            downloaded = Path(kagglehub.model_download(handle))
+            candidates = []
+            if downloaded.is_file() and downloaded.suffix.lower() in {".keras", ".h5", ".hdf5"}:
+                candidates.append(downloaded)
+            if downloaded.is_dir():
+                candidates.extend(sorted(downloaded.rglob("*.keras")))
+                candidates.extend(sorted(downloaded.rglob("*.h5")))
+                candidates.extend(sorted(downloaded.rglob("*.hdf5")))
+                # TensorFlow SavedModel directories are supported by this project's
+                # pinned TensorFlow/Keras 2.15 runtime.
+                candidates.extend(
+                    p for p in downloaded.rglob("saved_model.pb")
+                    if p.is_file()
+                )
+                candidates = [
+                    p.parent if p.name == "saved_model.pb" else p
+                    for p in candidates
+                ]
+            # Preserve order and remove duplicate paths.
+            candidates = list(dict.fromkeys(candidates))
             if not candidates:
-                candidates = list(download_dir.rglob("*.keras"))
-            if not candidates:
-                raise FileNotFoundError("Kaggle model download completed, but no .keras file was found.")
+                raise FileNotFoundError(
+                    f"No supported Keras (.keras/.h5) or TensorFlow SavedModel artifact found under {downloaded}"
+                )
             model_path = candidates[0]
         except Exception as e:
             raise RuntimeError(
-                "Could not download the model from Kaggle. Check KAGGLE_MODEL_HANDLE "
-                "and Kaggle credentials/secrets. Details: " + str(e)
-            )
+                f"Could not download/load an artifact from Kaggle model '{handle}'. "
+                "Check that the model is accessible and configure KAGGLE_USERNAME and "
+                "KAGGLE_KEY in Streamlit Secrets if authentication is required. "
+                f"Details: {e}"
+            ) from e
+
     model = tf.keras.models.load_model(model_path, compile=False)
     with open(CLASSES_PATH, "r", encoding="utf-8") as f:
         classes = json.load(f)
-    if model.output_shape[-1] != len(classes):
+
+    input_shape = model.input_shape
+    if isinstance(input_shape, list):
+        if len(input_shape) != 1:
+            raise ValueError(f"Expected a single model input, got {input_shape}.")
+        input_shape = input_shape[0]
+    if len(input_shape) != 3 or input_shape[-2:] != (SEQ_LEN, N_FEATURES):
         raise ValueError(
-            f"Model outputs {model.output_shape[-1]} classes, but classes.json contains {len(classes)}."
+            f"Expected model input shape (None, {SEQ_LEN}, {N_FEATURES}), got {input_shape}."
+        )
+
+    output_shape = model.output_shape
+    if isinstance(output_shape, list):
+        if len(output_shape) != 1:
+            raise ValueError(f"Expected a single model output, got {output_shape}.")
+        output_shape = output_shape[0]
+    if output_shape[-1] != len(classes):
+        raise ValueError(
+            f"Model outputs {output_shape[-1]} classes, but classes.json contains {len(classes)}."
         )
     return model, classes
 
