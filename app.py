@@ -28,9 +28,8 @@ def get_secret(name, default=""):
 def load_model():
     model_path = MODEL_PATH
     if not model_path.exists():
-        # Optional: fetch the public/private Kaggle Model at app startup.
-        # Configure KAGGLE_MODEL_HANDLE, and Kaggle credentials if the model is private.
-        handle = get_secret("KAGGLE_MODEL_HANDLE")
+        # Download the pinned Kaggle Model by default; override via Streamlit Secrets if needed.
+        handle = get_secret("KAGGLE_MODEL_HANDLE", "mkhaleddeaf/sign-language-bigru/Keras/default/1")
         if not handle:
             raise FileNotFoundError(
                 "Model file not found. Put final_bi_gru.keras in models/, "
