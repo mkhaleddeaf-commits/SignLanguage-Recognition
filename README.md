@@ -7,6 +7,22 @@ A Streamlit web application for the project’s 30-class isolated sign recogniti
 
 > Scope: one isolated sign per clip. This is not a continuous sign-language or sentence translator.
 
+## Features
+
+- **Upload a video**: while the video is processed, every frame is shown with the extracted landmarks
+  (green = left hand, red = right hand, orange = shoulders/elbows/wrists, exactly the 48 points the model sees).
+  The result page shows the annotated video, the top-5 predictions and a hand-detection timeline.
+- **Live webcam**: landmarks are drawn on the live stream and the prediction updates every 0.5 s on a sliding window
+  (uses `streamlit-webrtc`; the first start may need camera permission, and some networks need a TURN server).
+- **Sidebar options**: mirror input, resample to a target FPS (or use the native FPS), trim idle frames around the sign,
+  and a minimum confidence threshold.
+
+## Code structure
+
+- `app.py`: Streamlit UI, Kaggle/local model loading, video processing, live webcam
+- `pipeline.py`: preprocessing copied from the notebook (hand masks, gap filling, normalization, 64 x 195 features)
+- `landmarks.py`: MediaPipe Holistic extraction and landmark drawing
+
 ## Important architecture note
 
 GitHub stores the source code; it does not keep a Python model server running. Deploy this repository using **Streamlit Community Cloud** (or another Python host). The app can load `models/final_bi_gru.keras` locally, or download the model from Kaggle Models if you configure a Kaggle model handle and credentials. Kaggle Notebooks themselves are not a permanent public inference API.

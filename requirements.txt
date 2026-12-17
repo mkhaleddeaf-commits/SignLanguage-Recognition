@@ -5,3 +5,8 @@ mediapipe==0.10.21
 opencv-contrib-python==4.10.0.84
 numpy==1.26.4
 kagglehub
+# Added for the landmark-overlay video, live webcam mode and charts
+streamlit-webrtc==0.62.4
+imageio
+imageio-ffmpeg
+pandas
