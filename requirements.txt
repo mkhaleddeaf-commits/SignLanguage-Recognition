@@ -1,12 +1,13 @@
+# Versions pinned on purpose: they were tested together (Python 3.11 / 3.12).
 streamlit==1.41.1
+streamlit-webrtc==0.62.4
 tensorflow-cpu==2.19.1
 keras==3.12.0
 mediapipe==0.10.21
 opencv-contrib-python==4.10.0.84
 numpy==1.26.4
-kagglehub
-# Added for the landmark-overlay video, live webcam mode and charts
-streamlit-webrtc==0.62.4
+pandas
+pyarrow==21.0.0   # newer pyarrow needs NumPy 2, but TensorFlow/MediaPipe here need numpy 1.26.4
 imageio
 imageio-ffmpeg
-pandas
+kagglehub
