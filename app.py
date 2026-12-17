@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 import streamlit as st
 import tensorflow as tf
+import keras
 import mediapipe as mp
 
 APP_DIR = Path(__file__).resolve().parent
@@ -72,7 +73,17 @@ def load_model():
                 f"Details: {e}"
             ) from e
 
-    model = tf.keras.models.load_model(model_path, compile=False)
+    # Use standalone Keras 3 consistently with the pinned TensorFlow 2.16 runtime.
+    # Explicitly register the built-in initializer to handle artifacts whose
+    # serialized config stores the fully-qualified Keras identifier.
+    model = keras.models.load_model(
+        model_path,
+        compile=False,
+        custom_objects={
+            "Orthogonal": keras.initializers.Orthogonal,
+            "keras.initializers.Orthogonal": keras.initializers.Orthogonal,
+        },
+    )
     with open(CLASSES_PATH, "r", encoding="utf-8") as f:
         classes = json.load(f)
 
